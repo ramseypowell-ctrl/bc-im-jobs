@@ -416,6 +416,24 @@
     return h;
   }
 
+  /* every listing in this community, so opening a community profile is not a
+     dead end — the sidebar list is hidden behind the List tab on a phone */
+  function tabPositions(name) {
+    var rows = LEADS.filter(function (x) { return x.community === name; });
+    if (!rows.length) return '<div class="empty">No listings in ' + esc(name) + ".</div>";
+    var html = rows.map(function (j) {
+      return '<article class="card' + (current.job && current.job.id === j.id ? " active" : "") +
+        '" data-job="' + esc(j.id) + '" style="--ha:' + haColor(j.healthAuthority) + '" tabindex="0">' +
+        '<div class="card-top"><span class="card-code">' + esc(j.code) + "</span>" +
+        '<span class="tag ha">' + esc(j.healthAuthority.replace(" Health", "").replace(" Care", "")) +
+        "</span></div><h3>" + esc(j.headline || j.subspecialty) + "</h3>" +
+        (j.site ? '<div class="where">' + esc(j.site) + "</div>" : "") +
+        '<div class="meta">' + jobTags(j) + "</div></article>";
+    }).join("");
+    return sec(rows.length === 1 ? "1 listing in " + name
+                                 : rows.length + " listings in " + name, html);
+  }
+
   function tabClimate(c) {
     if (!c) return "";
     var chart = climateSVG(c);
@@ -443,9 +461,14 @@
 
   function renderDetail() {
     var j = current.job, name = current.comm, c = COMM[name];
+    var nHere = LEADS.filter(function (x) { return x.community === name; }).length;
     var tabs = [];
     if (j) tabs.push(["position", "Position"]);
+    if (!j || nHere > 1) tabs.push(["positions", nHere > 1 ? "Positions (" + nHere + ")" : "Positions"]);
     tabs.push(["community", "Community"], ["climate", "Climate"], ["sources", "Sources"]);
+
+    // the tab set changes with context; never leave a stale one selected
+    if (!tabs.some(function (t) { return t[0] === current.tab; })) current.tab = tabs[0][0];
 
     $("#dTabs").innerHTML = tabs.map(function (t) {
       return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (current.tab === t[0]) + '">' + t[1] + "</button>";
@@ -459,6 +482,7 @@
 
     var body;
     if (current.tab === "position" && j) body = tabPosition(j);
+    else if (current.tab === "positions") body = tabPositions(name);
     else if (current.tab === "climate") body = tabClimate(c);
     else if (current.tab === "sources") body = tabSources(c, j);
     else body = tabCommunity(c, name);
