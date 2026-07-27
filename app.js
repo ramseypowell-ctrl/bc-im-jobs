@@ -629,15 +629,19 @@
 
     $("#vwMap").addEventListener("click", function () { setView("map"); });
     $("#vwCompare").addEventListener("click", function () { setView("compare"); });
-    $("#mbList").addEventListener("click", function () {
-      document.body.dataset.mobile = "list";
-      $("#mbList").setAttribute("aria-pressed", "true"); $("#mbMap").setAttribute("aria-pressed", "false");
-    });
-    $("#mbMap").addEventListener("click", function () {
-      document.body.dataset.mobile = "map";
-      $("#mbMap").setAttribute("aria-pressed", "true"); $("#mbList").setAttribute("aria-pressed", "false");
-      if (map) setTimeout(function () { map.invalidateSize(); }, 30);
-    });
+    /* phone header has room for one control, so List/Map/Table share a group */
+    function mobileView(which) {
+      document.body.dataset.mobile = which === "list" ? "list" : "map";
+      ["mbList", "mbMap", "mbCompare"].forEach(function (id) {
+        $("#" + id).setAttribute("aria-pressed", String(id === "mb" +
+          which.charAt(0).toUpperCase() + which.slice(1)));
+      });
+      setView(which === "compare" ? "compare" : "map");
+      if (which === "map" && map) setTimeout(function () { map.invalidateSize(); }, 30);
+    }
+    $("#mbList").addEventListener("click", function () { mobileView("list"); });
+    $("#mbMap").addEventListener("click", function () { mobileView("map"); });
+    $("#mbCompare").addEventListener("click", function () { mobileView("compare"); });
   }
 
   fillSelects();

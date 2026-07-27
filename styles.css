@@ -470,6 +470,7 @@ table.cmp td.num { text-align: right; font-variant-numeric: tabular-nums; }
   body[data-mobile="map"] aside.side { display: none; }
   body[data-mobile="list"] #mapwrap { display: none; }
   .mobile-tab { display: inline-flex; }
+  .desk-only { display: none; }        /* merged into the 3-way mobile toggle */
   .brand .sub { display: none; }
   .detail { width: 100%; }
   .map-legend { display: none; }
