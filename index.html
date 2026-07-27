@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BC Internal Medicine Jobs — Map &amp; Relocation Guide</title>
+<meta name="description" content="All 58 General Internal Medicine positions listed in British Columbia, mapped, with community relocation profiles.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body data-mobile="map">
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>BC Internal Medicine</h1>
+      <span class="sub">58 postings · 26 communities · Health Match BC</span>
+    </div>
+    <div class="top-spacer"></div>
+    <span class="count-pill" id="countPill">—</span>
+    <div class="view-toggle mobile-tab" role="group" aria-label="Mobile view">
+      <button id="mbList" aria-pressed="false">List</button>
+      <button id="mbMap" aria-pressed="true">Map</button>
+    </div>
+    <div class="view-toggle" role="group" aria-label="View mode">
+      <button id="vwMap" aria-pressed="true">Map</button>
+      <button id="vwCompare" aria-pressed="false">Compare</button>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="side">
+      <div class="filters">
+        <div class="search-wrap">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input type="search" id="q" placeholder="Search jobs, towns, hospitals…" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="filter-row">
+          <select id="fHA"><option value="">All health authorities</option></select>
+          <select id="fComm"><option value="">All communities</option></select>
+        </div>
+        <div class="filter-row">
+          <select id="fPractice"><option value="">Any practice type</option></select>
+          <select id="fSort">
+            <option value="community">Sort: community</option>
+            <option value="ha">Sort: health authority</option>
+            <option value="pop-desc">Sort: population ↓</option>
+            <option value="pop-asc">Sort: population ↑</option>
+            <option value="home-asc">Sort: home price ↑</option>
+            <option value="home-desc">Sort: home price ↓</option>
+          </select>
+        </div>
+        <div class="chips" id="chips">
+          <button class="chip" data-f="icu" aria-pressed="false">ICU involved</button>
+          <button class="chip" data-f="nocall" aria-pressed="false">No call stated</button>
+          <button class="chip" data-f="hospital" aria-pressed="false">Hospital</button>
+          <button class="chip" data-f="clinic" aria-pressed="false">Clinic</button>
+          <button class="chip" data-f="teaching" aria-pressed="false">Teaching</button>
+          <button class="chip" data-f="new" aria-pressed="false">New</button>
+        </div>
+        <button class="reset-btn" id="reset">Reset filters</button>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+
+    <div id="mapwrap">
+      <div id="map"></div>
+      <div class="map-legend" id="legend">
+        <div class="lg-title">Health authority</div>
+      </div>
+    </div>
+
+    <div class="compare-wrap" id="compareWrap" style="display:none"></div>
+
+    <div class="scrim" id="scrim"></div>
+
+    <section class="detail" id="detail" aria-hidden="true">
+      <div class="d-head">
+        <button class="close" id="dClose" aria-label="Close">✕</button>
+        <div class="d-where" id="dWhere"></div>
+        <h2 id="dTitle"></h2>
+        <div class="d-tags" id="dTags"></div>
+      </div>
+      <nav class="tabs" id="dTabs" role="tablist"></nav>
+      <div class="d-body" id="dBody"></div>
+    </section>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="data.js?v=8"></script>
+<script src="app.js?v=8"></script>
+</body>
+</html>
