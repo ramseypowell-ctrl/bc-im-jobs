@@ -182,11 +182,24 @@
 
       var label = jobs.length === 1 ? "1 listing" : jobs.length + " listings";
       if (total !== jobs.length) label += " (" + total + " postings)";
+
+      /* list the jobs right in the popup so a pin reaches a posting in one
+         click — going via the sidebar list is a dead end on a phone, where
+         the sidebar is hidden behind the List tab */
+      var items = jobs.map(function (j) {
+        return '<button class="pop-job" data-job="' + esc(j.id) + '">' +
+          '<span class="pj-code">' + esc(j.code) +
+          (j.groupSize_ > 1 ? " +" + (j.groupSize_ - 1) + " more" : "") + "</span>" +
+          '<span class="pj-head">' + esc(j.headline || j.subspecialty) + "</span>" +
+          "</button>";
+      }).join("");
+
       m.bindPopup(
         '<div class="pop"><h4>' + esc(name) + "</h4><p>" + label +
-        (popShort(c) ? " · pop. " + esc(popShort(c)) : "") +
-        '</p><button data-comm="' + esc(name) + '">View community &amp; jobs</button></div>',
-        { closeButton: false, offset: [0, -22] }
+        (popShort(c) ? " · pop. " + esc(popShort(c)) : "") + "</p>" +
+        '<div class="pop-jobs">' + items + "</div>" +
+        '<button class="pop-comm" data-comm="' + esc(name) + '">Community profile &amp; filter</button></div>',
+        { closeButton: true, offset: [0, -22], maxWidth: 320, minWidth: 250 }
       );
       m.on("click", function () { m.openPopup(); });
     });
@@ -354,7 +367,7 @@
     if (j.requisites) h += sec("Requisites", '<div class="prose">' + esc(j.requisites) + "</div>");
     if (j.description) {
       h += sec("Full posting text",
-        '<details class="raw"><summary>Read the complete posting as published</summary><div class="prose">' +
+        '<details class="raw" open><summary>The complete posting, as published</summary><div class="prose">' +
         esc(j.description) + "</div></details>");
     }
     h += '<a class="apply" href="' + esc(j.url) + '" target="_blank" rel="noopener">Open on Health Match BC ↗</a>';
@@ -598,6 +611,13 @@
     });
 
     document.addEventListener("click", function (e) {
+      /* checked first: the popup's own community button also carries data-comm */
+      var jb = e.target.closest("[data-job]");
+      if (jb) {
+        var pj = JOBS.filter(function (x) { return x.id === jb.dataset.job; })[0];
+        if (pj) { openDetail(pj); if (map) map.closePopup(); }
+        return;
+      }
       var b = e.target.closest("[data-comm]");
       if (b) {
         var name = b.dataset.comm;
