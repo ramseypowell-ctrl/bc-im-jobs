@@ -28,8 +28,11 @@
   --sidebar-w: 396px;
 }
 
+/* Dark palette applies when the system asks for it AND the reader has not
+   explicitly chosen light, or when they have explicitly chosen dark. The two
+   blocks are identical; a media query cannot be merged into a selector list. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #0d1117;
     --panel: #151b23;
     --panel-2: #1b222c;
@@ -48,6 +51,26 @@
     --shadow-md: 0 4px 12px rgba(0, 0, 0, .45);
     --shadow-lg: 0 16px 48px rgba(0, 0, 0, .6);
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --panel: #151b23;
+  --panel-2: #1b222c;
+  --ink: #e8edf4;
+  --ink-2: #a4b0c0;
+  --ink-3: #74808f;
+  --line: #262e39;
+  --line-2: #1f262f;
+  --accent: #5b9dff;
+  --accent-soft: #16243c;
+  --warn: #fbbf24;
+  --warn-soft: #35291020;
+  --good: #34d399;
+  --good-soft: #0d2b22;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, .45);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, .6);
 }
 
 * { box-sizing: border-box; }
@@ -107,6 +130,27 @@ header.top {
   color: var(--accent);
   white-space: nowrap;
 }
+
+/* deliberately high-contrast: this is the control people go looking for */
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--ink);
+  padding: 6px 12px 6px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, transform .12s;
+}
+.theme-btn:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.theme-btn:active { transform: scale(.96); }
+.theme-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-btn .ico { font-size: 14px; line-height: 1; }
 
 .view-toggle {
   display: inline-flex;
@@ -250,7 +294,10 @@ select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .tag.new { background: var(--good-soft); color: var(--good); }
 .tag.dup { background: var(--warn-soft); color: var(--warn); }
 .tag.icu { background: #fee2e2; color: #b91c1c; }
-@media (prefers-color-scheme: dark) { .tag.icu { background: #3b1616; color: #fca5a5; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .tag.icu { background: #3b1616; color: #fca5a5; }
+}
+:root[data-theme="dark"] .tag.icu { background: #3b1616; color: #fca5a5; }
 
 .empty { padding: 40px 20px; text-align: center; color: var(--ink-3); font-size: 13px; }
 
@@ -456,7 +503,10 @@ figure.hero figcaption .credit {
 .rating.Moderate { background: var(--warn-soft); color: var(--warn); }
 .rating.Challenging { background: #fee2e2; color: #b91c1c; }
 .rating.Unknown { background: var(--line-2); color: var(--ink-3); }
-@media (prefers-color-scheme: dark) { .rating.Challenging { background: #3b1616; color: #fca5a5; } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rating.Challenging { background: #3b1616; color: #fca5a5; }
+}
+:root[data-theme="dark"] .rating.Challenging { background: #3b1616; color: #fca5a5; }
 
 /* ---------------- compare table ---------------- */
 
@@ -497,6 +547,8 @@ table.cmp td.num { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) {
   header.top { gap: 8px; padding: 0 10px; height: 52px; }
   .count-pill { display: none; }
+  .theme-btn .lbl { display: none; }        /* icon alone once space is tight */
+  .theme-btn { padding: 6px 9px; }
   .brand h1 { font-size: 13.5px; }
   .view-toggle button { padding: 5px 9px; font-size: 12px; }
   .filters { padding: 10px; }

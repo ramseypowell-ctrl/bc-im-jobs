@@ -135,15 +135,62 @@
 
   /* ================= map ================= */
 
-  var map, markerLayer, markers = {};
+  var map, markerLayer, markers = {}, tileLayer;
+
+  var TILES = {
+    light: "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+    dark: "https://{s}.basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}{r}.png"
+  };
+  var TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' +
+                  ' contributors &copy; <a href="https://carto.com/attributions">CARTO</a>';
+
+  /* ---------- theme ---------- */
+
+  function systemTheme() {
+    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark" : "light";
+  }
+  function effectiveTheme() {
+    return document.documentElement.getAttribute("data-theme") || systemTheme();
+  }
+
+  function paintTiles() {
+    if (!map) return;
+    var url = TILES[effectiveTheme()] || TILES.light;
+    if (tileLayer) {
+      if (tileLayer._url === url) return;
+      map.removeLayer(tileLayer);
+    }
+    tileLayer = L.tileLayer(url, { attribution: TILE_ATTR, subdomains: "abcd", maxZoom: 19 });
+    tileLayer.addTo(map);
+    tileLayer.bringToBack();
+  }
+
+  function syncThemeButton() {
+    var btn = $("#themeBtn");
+    if (!btn) return;
+    var dark = effectiveTheme() === "dark";
+    // label the ACTION, not the current state
+    btn.querySelector(".ico").textContent = dark ? "☀" : "🌙";
+    btn.querySelector(".lbl").textContent = dark ? "Light" : "Dark";
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.title = dark ? "Switch to light mode" : "Switch to dark mode";
+  }
+
+  function setTheme(t, remember) {
+    if (t) document.documentElement.setAttribute("data-theme", t);
+    else document.documentElement.removeAttribute("data-theme");
+    if (remember) {
+      try { t ? localStorage.setItem("theme", t) : localStorage.removeItem("theme"); } catch (e) {}
+    }
+    syncThemeButton();
+    paintTiles();
+  }
 
   function initMap() {
     map = L.map("map", { zoomControl: true, attributionControl: true, minZoom: 4 })
            .setView([53.2, -124.5], 5);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: "abcd", maxZoom: 19
-    }).addTo(map);
+    paintTiles();
     markerLayer = L.layerGroup().addTo(map);
     renderMap(true);
     buildLegend();
@@ -671,6 +718,21 @@
     $("#scrim").addEventListener("click", closeDetail);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeDetail(); });
 
+    $("#themeBtn").addEventListener("click", function () {
+      setTheme(effectiveTheme() === "dark" ? "light" : "dark", true);
+    });
+    // with no explicit choice stored, keep following the OS if it changes
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var onSys = function () {
+        var saved = null;
+        try { saved = localStorage.getItem("theme"); } catch (e) {}
+        if (!saved) setTheme(null, false);
+      };
+      if (mq.addEventListener) mq.addEventListener("change", onSys);
+      else if (mq.addListener) mq.addListener(onSys);
+    }
+
     $("#vwMap").addEventListener("click", function () { setView("map"); });
     $("#vwCompare").addEventListener("click", function () { setView("compare"); });
     /* phone header has room for one control, so List/Map/Table share a group */
@@ -690,6 +752,7 @@
 
   fillSelects();
   wire();
+  syncThemeButton();
   renderList();
   initMap();
   if (META.subtitle) { var s = document.querySelector(".brand .sub"); if (s) s.textContent = META.subtitle; }
